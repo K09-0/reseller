@@ -2,228 +2,262 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>SmartResale AI — фото → цена → объявление</title>
-<meta name="description" content="AI-оценка б/у товаров: распознавание по фото, цены KZT/RUB, генерация объявлений OLX/Avito/Kaspi и дизайнерских карточек." />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<title>SmartResale AI</title>
+<meta name="description" content="AI-оценка б/у товаров: распознавание по фото, цены KZT/RUB, объявления для OLX/Avito/Kaspi и карточки для продажи." />
 <meta name="theme-color" content="#0b1220" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SmartResale" />
+<link rel="manifest" href="manifest.json" />
 <style>
   :root{
     --bg:#0b1220; --panel:#0f172a; --card:#111a2e; --border:#1e293b; --border2:#334155;
     --text:#e2e8f0; --muted:#94a3b8; --dim:#64748b; --accent:#f59e0b; --accent-text:#0b1220;
-    --ok:#34d399; --err:#fb7185; --info:#38bdf8; --radius:14px;
-    font-size:15px;
+    --ok:#34d399; --err:#fb7185; --info:#38bdf8; --r:16px; font-size:16px;
   }
-  *{box-sizing:border-box; margin:0; padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; -webkit-font-smoothing:antialiased}
-  button{font-family:inherit}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 16px}
-  header{position:sticky; top:0; z-index:30; background:rgba(11,18,32,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border)}
-  .hrow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0}
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom)); min-height:100vh; -webkit-font-smoothing:antialiased}
+  button{font-family:inherit; cursor:pointer; border:0; background:none; color:inherit}
+  a{color:var(--info)}
+
+  /* ---------- Шапка ---------- */
+  header{position:sticky; top:0; z-index:30; background:rgba(11,18,32,.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+    padding-top:env(safe-area-inset-top)}
+  .hrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px 10px; max-width:760px; margin:0 auto}
   .logo{display:flex; align-items:center; gap:10px; min-width:0}
-  .logo-mark{width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; background:linear-gradient(135deg,var(--accent),#22d3ee); color:#0b1220; flex:none}
-  .logo b{font-size:.95rem; display:block; line-height:1.2; white-space:nowrap}
-  .logo small{font-size:.72rem; color:var(--dim); display:block; line-height:1.2}
-  .badge{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border2); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:.72rem; white-space:nowrap}
-  .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--border2); background:var(--card); color:var(--text); border-radius:10px; padding:9px 15px; font-size:.85rem; font-weight:600; cursor:pointer; transition:.15s; white-space:nowrap}
-  .btn:hover{border-color:var(--accent); color:#fff}
-  .btn:disabled{opacity:.45; cursor:not-allowed}
-  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-text)}
-  .btn.primary:hover{filter:brightness(1.08); color:var(--accent-text)}
-  .btn.ghost{background:transparent; border-color:transparent; color:var(--muted)}
-  .btn.ghost:hover{color:#fff; border-color:var(--border2)}
-  .btn.sm{padding:6px 10px; font-size:.76rem; border-radius:8px}
-  nav.tabs{display:flex; gap:6px; overflow-x:auto; padding:0 0 10px; scrollbar-width:none}
-  nav.tabs::-webkit-scrollbar{display:none}
-  .tab{flex:none; display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border); background:var(--panel); color:var(--muted); border-radius:10px; padding:8px 13px; font-size:.82rem; font-weight:600; cursor:pointer; transition:.15s}
-  .tab:hover{color:#fff}
-  .tab.active{background:var(--card); border-color:var(--accent); color:#fff}
-  main{padding:18px 0 90px}
-  section.view{display:none; animation:fadein .25s}
+  .logo-mark{width:36px; height:36px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:18px;
+    background:linear-gradient(135deg,var(--accent),#22d3ee); color:#0b1220; flex:none}
+  .logo b{font-size:.92rem; display:block; line-height:1.15; white-space:nowrap}
+  .logo small{font-size:.66rem; color:var(--dim); display:block; line-height:1.2}
+  .icon-btn{width:40px; height:40px; border-radius:12px; border:1px solid var(--border2); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:17px; flex:none}
+  .icon-btn:active{transform:scale(.94)}
+
+  main{max-width:760px; margin:0 auto; padding:14px 14px 10px}
+  section.view{display:none; animation:fadein .22s}
   section.view.active{display:block}
-  @keyframes fadein{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
-  .panel{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px}
-  .panel h2{font-size:.95rem; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px}
-  .panel h2 .left{display:flex; align-items:center; gap:8px}
-  .grid2{display:grid; gap:14px}
-  @media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}.grid2b{grid-template-columns:1fr 320px}}
-  .drop{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:2px dashed var(--border2); border-radius:12px; padding:28px 16px; text-align:center; cursor:pointer; transition:.15s; background:rgba(2,6,23,.35)}
-  .drop:hover,.drop.over{border-color:var(--accent)}
-  .drop b{font-size:.85rem}
-  .drop small{color:var(--dim); font-size:.75rem}
-  .thumbs{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
-  .thumb{position:relative; width:76px; height:76px; border-radius:10px; overflow:hidden; border:1px solid var(--border2)}
-  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
-  .thumb button{position:absolute; top:4px; right:4px; width:22px; height:22px; border:0; border-radius:6px; background:rgba(2,6,23,.8); color:var(--muted); cursor:pointer; font-size:11px; line-height:1}
-  .thumb button:hover{color:var(--err)}
-  .hint{font-size:.74rem; color:var(--dim)}
-  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
-  .lot-chip{border:1px solid var(--border2); background:var(--card); color:var(--muted); border-radius:999px; padding:7px 13px; font-size:.78rem; font-weight:600; cursor:pointer}
-  .lot-chip.active{border-color:var(--info); background:rgba(56,189,248,.12); color:#7dd3fc}
-  .cond-badge{display:inline-block; padding:4px 11px; border-radius:999px; font-size:.72rem; font-weight:700; color:#fff}
-  .kv{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--border); font-size:.8rem}
-  .kv span:first-child{color:var(--dim)}
-  .kv span:last-child{text-align:right}
-  .price-box{border:1px solid var(--border); background:rgba(2,6,23,.45); border-radius:12px; padding:12px 14px; margin-bottom:9px}
-  .price-box .top{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
-  .price-box .top span{font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700}
-  .price-box .top b{font-size:1.25rem; color:var(--accent)}
-  .price-box .sub{display:flex; justify-content:space-between; font-size:.72rem; color:var(--dim); margin-top:2px}
-  .note{border-radius:10px; padding:10px 12px; font-size:.78rem}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  /* ---------- Карточки и элементы ---------- */
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:var(--r); padding:15px; margin-bottom:13px}
+  .ptitle{font-size:.86rem; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:12px; letter-spacing:.01em}
+  .badge{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border2); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:.68rem; white-space:nowrap}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--border2); background:var(--card); color:var(--text);
+    border-radius:13px; padding:13px 16px; font-size:.9rem; font-weight:600; transition:.15s; min-height:46px; white-space:nowrap}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-text); font-weight:700}
+  .btn.block{width:100%}
+  .btn.sm{padding:8px 12px; font-size:.76rem; min-height:36px; border-radius:10px}
+  .btn.ghost{background:transparent}
+  .hint{font-size:.72rem; color:var(--dim)}
+  .note{border-radius:12px; padding:11px 13px; font-size:.8rem; margin:8px 0}
   .note.warn{background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.35); color:#fcd34d}
   .note.info{background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.3); color:#7dd3fc}
   .note.err{background:rgba(251,113,133,.08); border:1px solid rgba(251,113,133,.35); color:var(--err)}
+  .note.ok{background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.3); color:#6ee7b7}
   .note .t{font-weight:700}
-  .bar{height:6px; border-radius:999px; background:var(--border); overflow:hidden; margin-bottom:6px}
-  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),#22d3ee); border-radius:999px; transition:width .3s}
-  label.fl{display:block; font-size:.72rem; color:var(--dim); font-weight:600; margin:0 0 6px}
-  input[type=text],input[type=password],select,textarea{width:100%; background:rgba(2,6,23,.6); border:1px solid var(--border2); border-radius:10px; color:var(--text); padding:9px 12px; font-size:.85rem; font-family:inherit}
+  .sep{height:1px; background:var(--border); margin:13px 0}
+  .mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+  .row{display:flex; gap:9px; flex-wrap:wrap; align-items:center}
+  .field{margin-bottom:13px}
+
+  /* ---------- Загрузка фото ---------- */
+  .drop{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; border:2px dashed var(--border2); border-radius:14px;
+    padding:24px 14px; text-align:center; cursor:pointer; background:rgba(2,6,23,.35)}
+  .drop b{font-size:.88rem}
+  .drop small{color:var(--dim); font-size:.72rem}
+  .drop:active{border-color:var(--accent)}
+  .thumbs{display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:11px}
+  .thumb{position:relative; aspect-ratio:1; border-radius:11px; overflow:hidden; border:1px solid var(--border2)}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .thumb button{position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:8px; background:rgba(2,6,23,.85); color:var(--muted); font-size:11px}
+  .thumb button:active{color:var(--err)}
+
+  /* ---------- Лоты ---------- */
+  .chip-scroll{display:flex; gap:8px; overflow-x:auto; padding:2px 0 9px; scrollbar-width:none}
+  .chip-scroll::-webkit-scrollbar{display:none}
+  .lot-chip{flex:none; border:1px solid var(--border2); background:var(--card); color:var(--muted); border-radius:999px; padding:9px 14px; font-size:.78rem; font-weight:600}
+  .lot-chip.active{border-color:var(--info); background:rgba(56,189,248,.12); color:#7dd3fc}
+  .cond-badge{display:inline-block; padding:4px 11px; border-radius:999px; font-size:.7rem; font-weight:700; color:#fff}
+  .kv{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); font-size:.82rem}
+  .kv span:first-child{color:var(--dim)}
+  .kv span:last-child{text-align:right}
+  .price-box{border:1px solid var(--border); background:rgba(2,6,23,.45); border-radius:13px; padding:13px 14px; margin-bottom:9px}
+  .price-box .top{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+  .price-box .top span{font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700}
+  .price-box .top b{font-size:1.3rem; color:var(--accent)}
+  .price-box .sub{display:flex; justify-content:space-between; font-size:.7rem; color:var(--dim); margin-top:3px}
+  .flags{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0}
+  .flag{background:rgba(251,113,133,.12); border:1px solid rgba(251,113,133,.35); color:#fda4af; border-radius:999px; padding:3px 10px; font-size:.66rem}
+  .meta-badges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+
+  /* ---------- Формы ---------- */
+  label.fl{display:block; font-size:.72rem; color:var(--dim); font-weight:600; margin:0 0 7px}
+  input[type=text],input[type=password],select,textarea{width:100%; background:rgba(2,6,23,.6); border:1px solid var(--border2); border-radius:12px;
+    color:var(--text); padding:12px 13px; font-size:.95rem; font-family:inherit; min-height:46px}
   input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)}
   textarea{resize:vertical}
-  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
-  .field{margin-bottom:12px}
-  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; font-size:.8rem}
-  .switch{position:relative; width:40px; height:22px; flex:none}
+  select{appearance:none; background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="%2394a3b8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'); background-repeat:no-repeat; background-position:right 13px center; padding-right:34px}
+  .switch{position:relative; width:44px; height:24px; flex:none}
   .switch input{opacity:0; width:0; height:0}
   .switch i{position:absolute; inset:0; background:var(--border2); border-radius:999px; cursor:pointer; transition:.2s}
-  .switch i:before{content:""; position:absolute; width:16px; height:16px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s}
+  .switch i:before{content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s}
   .switch input:checked + i{background:var(--accent)}
-  .switch input:checked + i:before{transform:translateX(18px)}
-  .swatches{display:flex; gap:7px; align-items:center; flex-wrap:wrap}
-  .sw{width:26px; height:26px; border-radius:50%; border:2px solid transparent; cursor:pointer}
+  .switch input:checked + i:before{transform:translateX(20px)}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; font-size:.84rem}
+  .swatches{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .sw{width:30px; height:30px; border-radius:50%; border:2px solid transparent; cursor:pointer}
   .sw.sel{border-color:#fff}
-  canvas.card-preview{width:100%; height:auto; border-radius:12px; border:1px solid var(--border2); display:block}
-  .modal-bg{position:fixed; inset:0; z-index:50; background:rgba(2,6,23,.75); display:none; align-items:center; justify-content:center; padding:16px}
-  .modal-bg.open{display:flex}
-  .modal{background:var(--panel); border:1px solid var(--border2); border-radius:16px; padding:18px; width:100%; max-width:440px; max-height:90vh; overflow:auto}
-  .modal h3{font-size:.95rem; margin-bottom:14px; display:flex; align-items:center; gap:8px}
-  #toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:60; background:var(--card); border:1px solid var(--border2); color:var(--text); border-radius:999px; padding:9px 18px; font-size:.78rem; box-shadow:0 8px 30px rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:.25s; max-width:90vw; text-align:center}
-  #toast.show{opacity:1}
-  .empty{border:1px dashed var(--border2); border-radius:var(--radius); padding:44px 18px; text-align:center; color:var(--dim); font-size:.85rem; background:rgba(15,23,42,.4)}
-  .mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
-  .script-item{border:1px solid var(--border); border-radius:12px; background:rgba(2,6,23,.45); padding:12px; margin-bottom:10px}
+
+  /* ---------- Прочее ---------- */
+  .bar{height:6px; border-radius:999px; background:var(--border); overflow:hidden; margin-bottom:6px}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),#22d3ee); transition:width .3s}
+  canvas.card-preview{width:100%; height:auto; border-radius:13px; border:1px solid var(--border2); display:block; background:#fff}
+  .script-item{border:1px solid var(--border); border-radius:13px; background:rgba(2,6,23,.45); padding:13px; margin-bottom:10px}
   .script-item .h{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px}
   .script-item .h b{font-size:.78rem}
-  .script-item p{font-size:.82rem; color:var(--muted)}
-  footer{border-top:1px solid var(--border); padding:14px 0 26px; font-size:.72rem; color:var(--dim); text-align:center}
-  .flags{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0}
-  .flag{background:rgba(251,113,133,.12); border:1px solid rgba(251,113,133,.35); color:#fda4af; border-radius:999px; padding:3px 10px; font-size:.68rem}
-  .meta-badges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
-  h2 .actions{display:flex; gap:8px; flex-wrap:wrap}
-  .sep{height:1px; background:var(--border); margin:12px 0}
+  .script-item p{font-size:.84rem; color:var(--muted)}
+  .empty{border:1px dashed var(--border2); border-radius:var(--r); padding:44px 18px; text-align:center; color:var(--dim); font-size:.86rem; background:rgba(15,23,42,.4)}
+  .stickers-preview{display:flex; gap:6px; flex-wrap:wrap}
+
+  /* ---------- Нижняя навигация ---------- */
+  .bottomnav{position:fixed; bottom:0; left:0; right:0; z-index:40; display:flex; background:rgba(15,23,42,.97); backdrop-filter:blur(10px);
+    border-top:1px solid var(--border); padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .bottomnav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0 5px; font-size:.6rem; font-weight:600; color:var(--dim); border-radius:12px}
+  .bottomnav button .ico{font-size:19px; line-height:1}
+  .bottomnav button.active{color:var(--accent)}
+  .bottomnav button:active{transform:scale(.94)}
+
+  /* ---------- Шит (настройки) ---------- */
+  .backdrop{position:fixed; inset:0; z-index:49; background:rgba(2,6,23,.7); opacity:0; pointer-events:none; transition:.25s}
+  .backdrop.open{opacity:1; pointer-events:auto}
+  .sheet{position:fixed; bottom:0; left:0; right:0; z-index:50; background:var(--panel); border:1px solid var(--border2); border-bottom:0;
+    border-radius:20px 20px 0 0; padding:10px 18px calc(20px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:.28s cubic-bezier(.32,.72,.35,1);
+    max-height:88vh; overflow:auto}
+  .sheet.open{transform:none}
+  .grabber{width:40px; height:4px; border-radius:999px; background:var(--border2); margin:4px auto 14px}
+  .sheet h3{font-size:.95rem; margin-bottom:14px; display:flex; align-items:center; gap:8px}
+
+  /* ---------- Тост ---------- */
+  #toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); z-index:60;
+    background:var(--card); border:1px solid var(--border2); color:var(--text); border-radius:999px; padding:10px 18px; font-size:.78rem;
+    box-shadow:0 8px 30px rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:.25s; max-width:92vw; text-align:center}
+  #toast.show{opacity:1}
+
+  /* ---------- Десктоп ---------- */
+  @media(min-width:768px){
+    body{padding-bottom:120px}
+    main{padding-top:20px}
+    .bottomnav{left:50%; right:auto; transform:translateX(-50%); bottom:16px; border:1px solid var(--border2); border-radius:999px; padding:5px; box-shadow:0 12px 34px rgba(0,0,0,.5)}
+    .bottomnav button{flex-direction:row; gap:8px; padding:11px 18px; border-radius:999px; font-size:.8rem}
+    .bottomnav button.active{background:var(--card); color:#fff}
+    #toast{bottom:96px}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    .grid2b{grid-template-columns:1fr 340px}
+  }
+  @media(max-width:767px){ .grid2{display:block} .grid2 .panel{margin-bottom:13px} }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap">
-    <div class="hrow">
-      <div class="logo">
-        <div class="logo-mark">⚡</div>
-        <div><b>SmartResale AI</b><small>фото → цена → объявление → карточка</small></div>
-      </div>
-      <div class="row">
-        <span class="badge" id="modelBadge">gemini-2.0-flash</span>
-        <button class="btn sm" id="btnSettings">⚙ Настройки</button>
-      </div>
+  <div class="hrow">
+    <div class="logo">
+      <div class="logo-mark">⚡</div>
+      <div><b>SmartResale AI</b><small>фото → цена → объявление → карточка</small></div>
     </div>
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="analyze">📷 Анализ</button>
-      <button class="tab" data-tab="listing">🌐 Объявление</button>
-      <button class="tab" data-tab="card">🏷 Карточка</button>
-      <button class="tab" data-tab="publish">🔗 Публикация</button>
-      <button class="tab" data-tab="chat">💬 Чат-скрипты</button>
-    </nav>
+    <div class="row" style="gap:8px">
+      <span class="badge" id="modelBadge">2.0-flash</span>
+      <button class="icon-btn" id="btnSettings" aria-label="Настройки">⚙</button>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
+<main>
+  <div id="errBox" style="margin-bottom:12px"></div>
 
   <!-- ============ АНАЛИЗ ============ -->
   <section class="view active" id="view-analyze">
-    <div id="errBox" style="margin-bottom:12px"></div>
-
     <div class="panel">
-      <h2>
-        <span class="left">📷 Шаг A — фото партии (1–5)</span>
-        <span class="actions">
-          <button class="btn sm ghost" id="btnDemo">✨ Демо без ключа</button>
-        </span>
-      </h2>
+      <div class="ptitle">📷 Фото партии <span class="badge" id="photoCount">0/5</span></div>
       <div class="drop" id="drop">
-        <div style="font-size:26px">➕</div>
-        <b>Перетащите фото или нажмите</b>
-        <small>Сжатие на клиенте до 1280px / JPEG 85% перед отправкой в Gemini</small>
-        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+        <div style="font-size:28px">➕</div>
+        <b>Нажмите, чтобы добавить фото</b>
+        <small>Сжатие на устройстве до 1280px перед отправкой в Gemini</small>
       </div>
+      <div class="row" style="margin-top:11px">
+        <button class="btn" style="flex:1" id="btnCam">📷 Снять фото</button>
+        <button class="btn" style="flex:1" id="btnGallery">🖼 Из галереи</button>
+      </div>
+      <input type="file" id="fileCam" accept="image/*" capture="environment" hidden />
+      <input type="file" id="fileGallery" accept="image/*" multiple hidden />
       <div class="thumbs" id="thumbs"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn primary" id="btnAnalyze">⚡ Анализировать через Gemini</button>
-        <span class="hint" id="keyHint">API-ключ не задан — нажмите «Настройки»</span>
+      <div class="sep"></div>
+      <button class="btn primary block" id="btnAnalyze">⚡ Анализировать через Gemini</button>
+      <div class="row" style="justify-content:center; margin-top:9px">
+        <button class="btn sm ghost" id="btnDemo">✨ Демо без ключа</button>
+        <span class="hint" id="keyHint">ключ не задан</span>
       </div>
       <div id="progressWrap" style="display:none; margin-top:12px">
         <div class="bar"><i id="progressBar" style="width:10%"></i></div>
-        <div class="hint">OCR шильдиков → оценка состояния → расчёт цен KZT/RUB → кластеризация лотов…</div>
+        <div class="hint">OCR шильдиков → состояние → цены KZT/RUB → кластеризация лотов…</div>
       </div>
     </div>
-
     <div id="analysisResults"></div>
   </section>
 
   <!-- ============ ОБЪЯВЛЕНИЕ ============ -->
-  <section class="view" id="view-listing">
-    <div id="listingBody"></div>
-  </section>
+  <section class="view" id="view-listing"><div id="listingBody"></div></section>
 
   <!-- ============ КАРТОЧКА ============ -->
-  <section class="view" id="view-card">
-    <div id="cardBody"></div>
-  </section>
+  <section class="view" id="view-card"><div id="cardBody"></div></section>
 
   <!-- ============ ПУБЛИКАЦИЯ ============ -->
-  <section class="view" id="view-publish">
-    <div id="publishBody"></div>
-  </section>
+  <section class="view" id="view-publish"><div id="publishBody"></div></section>
 
   <!-- ============ ЧАТ ============ -->
-  <section class="view" id="view-chat">
-    <div id="chatBody"></div>
-  </section>
-
+  <section class="view" id="view-chat"><div id="chatBody"></div></section>
 </main>
 
-<footer>
-  SmartResale AI v1.0.0 • статиc-приложение для GitHub Pages • данные и ключ хранятся только в вашем браузере
-</footer>
+<!-- ============ НАВИГАЦИЯ ============ -->
+<nav class="bottomnav" id="bottomnav">
+  <button class="active" data-tab="analyze"><span class="ico">📷</span>Анализ</button>
+  <button data-tab="listing"><span class="ico">🌐</span>Текст</button>
+  <button data-tab="card"><span class="ico">🏷</span>Карточка</button>
+  <button data-tab="publish"><span class="ico">🔗</span>Публикация</button>
+  <button data-tab="chat"><span class="ico">💬</span>Чат</button>
+</nav>
 
-<!-- ============ НАСТРОЙКИ ============ -->
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <h3>🔑 Подключение Gemini</h3>
-    <div class="field">
-      <label class="fl">API-ключ — <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--info)">aistudio.google.com</a> → Get API key</label>
-      <input type="password" id="inpKey" placeholder="AIza…" class="mono" autocomplete="off" />
-      <p class="hint" style="margin-top:5px">Хранится только в localStorage вашего браузера. Не публикуйте его в репозитории.</p>
-    </div>
-    <div class="field">
-      <label class="fl">Модель Vision</label>
-      <select id="inpModel">
-        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-      </select>
-    </div>
-    <div class="field">
-      <label class="fl">Город по умолчанию</label>
-      <select id="inpCity">
-        <option>Караганда</option><option>Алматы</option><option>Астана</option>
-      </select>
-    </div>
-    <div class="sep"></div>
-    <button class="btn primary" id="btnSettingsDone" style="width:100%">✓ Готово</button>
-    <button class="btn ghost sm" id="btnReset" style="width:100%; margin-top:6px">Сбросить данные и анализ</button>
+<!-- ============ НАСТРОЙКИ (шит) ============ -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="settingsSheet">
+  <div class="grabber"></div>
+  <h3>⚙ Настройки</h3>
+  <div class="field">
+    <label class="fl">Gemini API-ключ — <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">получить бесплатно</a></label>
+    <input type="password" id="inpKey" placeholder="AIza…" class="mono" autocomplete="off" />
+    <p class="hint" style="margin-top:6px">Хранится только в этом устройстве, в репозиторий не попадает.</p>
   </div>
+  <div class="field">
+    <label class="fl">Модель Vision</label>
+    <select id="inpModel">
+      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="fl">Город по умолчанию</label>
+    <select id="inpCity"><option>Караганда</option><option>Алматы</option><option>Астана</option></select>
+  </div>
+  <div class="sep"></div>
+  <button class="btn primary block" id="btnInstall" style="display:none">📲 Установить на телефон</button>
+  <button class="btn block" id="btnSettingsDone" style="margin-top:9px">✓ Готово</button>
+  <button class="btn ghost block sm" id="btnReset" style="margin-top:8px">Сбросить все данные</button>
 </div>
 
 <div id="toast"></div>
@@ -231,9 +265,8 @@
 <script>
 "use strict";
 
-/* ============================== КОНФИГ И ТИПЫ ============================== */
+/* ============================== КОНФИГ ============================== */
 
-const MODELS = ["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-lite"];
 const CONDITIONS = {
   new:      { label:"Новое", color:"#10b981" },
   like_new: { label:"Как новое", color:"#0ea5e9" },
@@ -274,31 +307,27 @@ const ANALYSIS_PROMPT = `Ты — SmartResale AI, эксперт по переп
 /* ============================== СОСТОЯНИЕ ============================== */
 
 const S = {
-  apiKey: "", model: MODELS[0], city: "Караганда",
-  images: [],            // {id, dataUrl, b64}
-  analysis: null, lotIdx: 0,
+  apiKey: "", model: "gemini-2.0-flash", city: "Караганда",
+  images: [], analysis: null, lotIdx: 0,
   listing: null, listingLang: "ru", market: "olx",
   card: { template:"hero", format:"1080", accent:"#f59e0b", priceTier:"fair",
           stickers:{ haggle:true, urgent:false, warranty:true } },
-  busy: false
+  busy: false, deferredPrompt: null
 };
 
-function saveSettings(){
-  try{ localStorage.setItem("srai_set", JSON.stringify({apiKey:S.apiKey, model:S.model, city:S.city})); }catch(e){}
-}
+function saveSettings(){ try{ localStorage.setItem("srai_set", JSON.stringify({apiKey:S.apiKey, model:S.model, city:S.city})); }catch(e){} }
 function saveSession(){
   try{ localStorage.setItem("srai_session", JSON.stringify({
     images:S.images, analysis:S.analysis, lotIdx:S.lotIdx, listing:S.listing,
-    listingLang:S.listingLang, market:S.market, card:S.card
-  })); }catch(e){ /* превышение квоты — не критично */ }
+    listingLang:S.listingLang, market:S.market, card:S.card })); }catch(e){}
 }
 function loadAll(){
   try{
     const set = JSON.parse(localStorage.getItem("srai_set")||"null");
-    if(set){ S.apiKey=set.apiKey||""; S.model=set.model||MODELS[0]; S.city=set.city||"Караганда"; }
+    if(set){ S.apiKey=set.apiKey||""; S.model=set.model||S.model; S.city=set.city||S.city; }
     const ses = JSON.parse(localStorage.getItem("srai_session")||"null");
-    if(ses){ Object.assign(S, {images:ses.images||[], analysis:ses.analysis||null, lotIdx:ses.lotIdx||0,
-      listing:ses.listing||null, listingLang:ses.listingLang||"ru", market:ses.market||"olx", card:ses.card||S.card}); }
+    if(ses){ S.images=ses.images||[]; S.analysis=ses.analysis||null; S.lotIdx=ses.lotIdx||0;
+      S.listing=ses.listing||null; S.listingLang=ses.listingLang||"ru"; S.market=ses.market||"olx"; if(ses.card) S.card=ses.card; }
   }catch(e){}
 }
 
@@ -309,13 +338,14 @@ const money = (n)=> new Intl.NumberFormat("ru-RU").format(Math.round(n||0));
 const condOf = (c)=> CONDITIONS[c] || CONDITIONS.good;
 const currentLot = ()=> S.analysis && S.analysis.lots[S.lotIdx] ? S.analysis.lots[S.lotIdx] : null;
 
+function buzz(ms){ try{ navigator.vibrate && navigator.vibrate(ms||12); }catch(e){} }
 let toastTimer=null;
 function toast(msg){
   const t=$("#toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
 }
 function copyText(text, okMsg){
-  const done=()=>toast(okMsg||"Скопировано в буфер обмена");
+  const done=()=>{ buzz(15); toast(okMsg||"Скопировано"); };
   if(navigator.clipboard && window.isSecureContext){
     navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
   } else fallbackCopy(text, done);
@@ -324,44 +354,55 @@ function fallbackCopy(text, done){
   const ta=document.createElement("textarea"); ta.value=text;
   ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
   ta.select();
-  try{ document.execCommand("copy"); done(); }catch(e){ toast("Не удалось скопировать — выделите текст вручную"); }
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("Не удалось скопировать"); }
   ta.remove();
 }
 function showError(msg){ $("#errBox").innerHTML = '<div class="note err"><span class="t">Ошибка:</span> '+msg+'</div>'; }
 function clearError(){ $("#errBox").innerHTML=""; }
 function applyAccent(){ document.documentElement.style.setProperty("--accent", S.card.accent); }
-
-/* favicon (emoji) */
-(function(){
+function escapeHtml(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+(function favicon(){
   const l=document.createElement("link"); l.rel="icon";
-  l.href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0b1220"/><text y="74" x="50" text-anchor="middle" font-size="58">⚡</text></svg>');
+  l.href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0b1220"/><path d="M55 12 28 56h16l-6 32 30-46H51z" fill="#f59e0b"/></svg>');
   document.head.appendChild(l);
 })();
+
+/* ============================== PWA ============================== */
+
+window.addEventListener("beforeinstallprompt", (e)=>{
+  e.preventDefault(); S.deferredPrompt=e;
+  const b=$("#btnInstall"); if(b) b.style.display="block";
+});
+window.addEventListener("appinstalled", ()=>{ toast("Приложение установлено 🎉"); });
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
 
 /* ============================== GEMINI API ============================== */
 
 async function callGemini(parts){
-  const model = S.model;
   let res;
   try{
-    res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+    res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+S.model+":generateContent",{
       method:"POST",
       headers:{ "Content-Type":"application/json", "x-goog-api-key": S.apiKey },
       body: JSON.stringify({ contents:[{role:"user", parts}], generationConfig:{ temperature:0.25, responseMimeType:"application/json" } })
     });
   }catch(e){
     if(!navigator.onLine) throw new Error("нет соединения с интернетом");
-    throw new Error("сетевой запрос заблокирован. Если вы открыли приложение в предпросмотре канваса — внешние запросы там запрещены политикой безопасности. Скачайте файл и откройте локально или на GitHub Pages: там анализ работает.");
+    throw new Error("сетевой запрос заблокирован (проверьте соединение)");
   }
-  if(res.status===401||res.status===403) throw new Error("неверный API-ключ (HTTP "+res.status+"). Проверьте ключ в настройках.");
-  if(res.status===429) throw new Error("превышен лимит запросов Gemini — подождите минуту и попробуйте снова.");
+  if(res.status===401||res.status===403) throw new Error("неверный API-ключ — проверьте в настройках");
+  if(res.status===429) throw new Error("лимит запросов Gemini исчерпан — подождите минуту");
   if(!res.ok){
     const t=await res.text();
-    throw new Error("Gemini API "+res.status+": "+t.slice(0,200));
+    throw new Error("Gemini API "+res.status+": "+t.slice(0,180));
   }
   const data=await res.json();
   const text=(data.candidates&&data.candidates[0]&&data.candidates[0].content.parts||[]).map(p=>p.text||"").join("");
-  if(!text) throw new Error("модель вернула пустой ответ (возможно, сработал safety-фильтр — попробуйте другое фото)");
+  if(!text) throw new Error("модель вернула пустой ответ (safety-фильтр?) — попробуйте другое фото");
   return text;
 }
 
@@ -372,7 +413,7 @@ function safeJson(raw){
   return JSON.parse(s);
 }
 
-/* ==================== СЖАТИЕ ИЗОБРАЖЕНИЙ (клиент) ==================== */
+/* ==================== СЖАТИЕ ФОТО (на устройстве) ==================== */
 
 function fileToCompressedB64(file){
   return new Promise((resolve,reject)=>{
@@ -387,7 +428,7 @@ function fileToCompressedB64(file){
         const dataUrl=c.toDataURL("image/jpeg",0.85);
         resolve({id:Math.random().toString(36).slice(2), dataUrl, b64:dataUrl.split(",")[1]});
       };
-      img.onerror=()=>reject(new Error("не удалось прочитать изображение"));
+      img.onerror=()=>reject(new Error("не удалось прочитать фото"));
       img.src=reader.result;
     };
     reader.onerror=()=>reject(new Error("не удалось прочитать файл"));
@@ -401,7 +442,8 @@ async function handleFiles(files){
   const room=5-S.images.length;
   if(room<=0){ showError("максимум 5 фото"); return; }
   const list=[].slice.call(files,0,room).filter(f=>f.type&&f.type.startsWith("image/"));
-  if(!list.length){ showError("выберите файлы-изображения (JPEG/PNG/WebP)"); return; }
+  if(!list.length){ showError("выберите изображения (JPEG/PNG/WebP)"); return; }
+  buzz(10);
   try{
     const compressed=await Promise.all(list.map(fileToCompressedB64));
     S.images=S.images.concat(compressed).slice(0,5);
@@ -415,22 +457,22 @@ const DEMO = {
   lots: [
     { name:"Баллон углекислотного пожаротушения ОУ-5", brand:"Мигп / Торгмаш", model:"ОУ-5 (МИГП 24-2016)", serial:"№0241-16",
       category:"Безопасность / Пожарное оборудование", condition:"expired",
-      condition_notes:"Последняя перезарядка — 2016 год, срок освидетельствования баллона истёк в 2022. Корпус и запорный клапан в хорошем состоянии, раструбы в комплекте.",
+      condition_notes:"Последняя перезарядка — 2016 год, срок освидетельствования истёк в 2022. Корпус и запорный клапан в хорошем состоянии.",
       quantity:4,
       specs:[{"label":"Тип","value":"Углекислотный (CO2)"},{"label":"Ёмкость","value":"5 кг заряда"},{"label":"Масса баллона","value":"~14 кг"},{"label":"Год перезарядки","value":"2016"}],
       flags:["Пожарное оборудование","Срок поверки истёк","Только на запчасти/металл"],
       pricing:{bargain_kzt:8000,fair_kzt:15000,optimistic_kzt:24000,bargain_rub:1600,fair_rub:3000,optimistic_rub:4800},
-      reasoning:"Сертификат безопасности истёк в 2022, поэтому рабочая цена как огнетушителя невозможна. Цена рассчитана как стоимость стального сосуда и запорного клапана: на OLX.kz пустые баллоны ОУ-5 уходят за 12–18 тыс. ₸, на Avito — 2,5–4 тыс. ₽ за штуку." },
+      reasoning:"Сертификат безопасности истёк в 2022, поэтому рабочая цена как огнетушителя невозможна. Цена рассчитана как стоимость стального сосуда и клапана: пустые баллоны ОУ-5 уходят за 12–18 тыс. ₸ на OLX, 2,5–4 тыс. ₽ на Avito." },
     { name:"Датчик дыма пожарный ИП 212-45 «Марко»", brand:"Марко", model:"ИП 212-45", serial:"",
       category:"Безопасность / Охранная сигнализация", condition:"like_new",
-      condition_notes:"Новые, в упаковке. Датчики 2019 года выпуска, срок службы 10 лет.",
+      condition_notes:"Новые, в упаковке. 2019 год выпуска, срок службы 10 лет.",
       quantity:12,
-      specs:[{"label":"Тип","value":"Извещатель дымовой оптико-электронный"},{"label":"Питание","value":"Крона 9В (в комплекте)"},{"label":"Шлейф","value":"Совместим с приборами серии «Гранит»"},{"label":"Год выпуска","value":"2019"}],
+      specs:[{"label":"Тип","value":"Извещатель дымовой оптико-электронный"},{"label":"Питание","value":"Крона 9В (в комплекте)"},{"label":"Шлейф","value":"Совместим с «Гранит»"},{"label":"Год выпуска","value":"2019"}],
       flags:["Охранные датчики","Оптом"],
       pricing:{bargain_kzt:1800,fair_kzt:2600,optimistic_kzt:3500,bargain_rub:360,fair_rub:520,optimistic_rub:700},
-      reasoning:"ИП 212-45 — массовая позиция для монтажников сигнализаций. Розница на OLX — 3–4 тыс. ₸/шт, оптом монтажники берут по 2–2,5 тыс. ₸. За лот из 12 шт bundle-цена со скидкой 15%: ~26 500 ₸." }
+      reasoning:"Массовая позиция для монтажников сигнализаций. Розница 3–4 тыс. ₸/шт, оптом по 2–2,5 тыс. ₸. Лот из 12 шт bundle-цена со скидкой 15%: ~26 500 ₸." }
   ],
-  market_notes:"Лот типичен для ликвидации склада охранной сигнализации: датчики продаются быстро (высокий спрос у монтажников), баллоны требуют объяснения юридического статуса в объявлении."
+  market_notes:"Лот типичен для ликвидации склада охранной сигнализации: датчики продаются быстро, баллоны требуют объяснения статуса в объявлении."
 };
 
 /* ============================== АНАЛИЗ ============================== */
@@ -454,6 +496,7 @@ async function analyze(){
   S.busy=true; clearError(); S.analysis=null; S.listing=null;
   startProgress();
   $("#btnAnalyze").disabled=true; $("#btnAnalyze").textContent="Анализирую…";
+  buzz(20);
   try{
     const parts=S.images.map(im=>({inline_data:{mime_type:"image/jpeg", data:im.b64}}));
     parts.push({text:ANALYSIS_PROMPT});
@@ -461,10 +504,11 @@ async function analyze(){
     const data=safeJson(raw);
     if(!data.lots||!data.lots.length) throw new Error("модель не вернула ни одного лота");
     S.analysis=data; S.lotIdx=0; S.listing=null;
-    renderAnalysis(); renderListingTab(); renderCardTab(); renderPublishTab(); renderChatTab();
-    saveSession();
-    toast("Готово: распознано лотов — "+data.lots.length);
+    buzz([30,50,30]);
+    renderAll(); saveSession();
+    toast("Готово: лотов распозн��но — "+data.lots.length);
   }catch(e){
+    buzz([60,40,60]);
     showError(e.message);
   }finally{
     stopProgress();
@@ -475,22 +519,17 @@ async function analyze(){
 
 /* ============================== РЕНДЕР: АНАЛИЗ ============================== */
 
-function escapeHtml(s){
-  return String(s==null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-}
-
 function renderThumbs(){
   const box=$("#thumbs"); box.innerHTML="";
   S.images.forEach(im=>{
     const d=document.createElement("div"); d.className="thumb";
     d.innerHTML='<img src="'+im.dataUrl+'" alt=""/>';
-    const b=document.createElement("button"); b.textContent="✕"; b.title="Удалить";
+    const b=document.createElement("button"); b.textContent="✕";
     b.onclick=()=>{ S.images=S.images.filter(x=>x.id!==im.id); renderThumbs(); saveSession(); };
     d.appendChild(b); box.appendChild(d);
   });
-  $("#keyHint").textContent = S.apiKey
-    ? "Модель: "+S.model+" • ключ сохранён • фото: "+S.images.length+"/5"
-    : "API-ключ не задан — нажмите «Настройки»";
+  $("#photoCount").textContent=S.images.length+"/5";
+  $("#keyHint").textContent = S.apiKey ? "ключ сохранён" : "ключ не задан";
 }
 
 function renderAnalysis(){
@@ -501,14 +540,14 @@ function renderAnalysis(){
   const bundle = lot.quantity>1 ? money(lot.pricing.fair_kzt*lot.quantity*0.85) : null;
 
   const lotChips = S.analysis.lots.map((l,i)=>
-    '<button class="lot-chip'+(i===S.lotIdx?" active":"")+'" data-lot="'+i+'">'+escapeHtml(l.name.slice(0,34))+(l.quantity>1?(" ×"+l.quantity):"")+"</button>"
+    '<button class="lot-chip'+(i===S.lotIdx?" active":"")+'" data-lot="'+i+'">'+escapeHtml(l.name.slice(0,30))+(l.quantity>1?(" ×"+l.quantity):"")+"</button>"
   ).join("");
 
   const specs=(lot.specs||[]).map(s=>'<div class="kv"><span>'+escapeHtml(s.label)+'</span><span>'+escapeHtml(s.value)+'</span></div>').join("");
   const flags=(lot.flags||[]).map(f=>'<span class="flag">'+escapeHtml(f)+'</span>').join("");
   const tiers=[
     {key:"bargain",label:"Bargain / быстрая продажа",desc:"мгновенная ликвидность"},
-    {key:"fair",label:"Fair / средняя рыно��ная",desc:"сбалансированная цена классифайда"},
+    {key:"fair",label:"Fair / средняя рыночная",desc:"цена классифайда"},
     {key:"optimistic",label:"Optimistic / максимум",desc:"при комплектности и гарантии"}
   ].map(t=>(
     '<div class="price-box"><div class="top"><span>'+t.label+'</span><b>'+money(lot.pricing[t.key+"_kzt"])+' ₸</b></div>'+
@@ -516,37 +555,39 @@ function renderAnalysis(){
   )).join("");
 
   box.innerHTML =
-  '<div class="chip-row">'+lotChips+'</div>'+
-  '<div class="grid2">'+
-    '<div class="panel" style="margin-bottom:0">'+
-      '<div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:8px; flex-wrap:wrap">'+
-        '<span style="font-size:.95rem; font-weight:700">'+escapeHtml(lot.name)+'</span>'+
-        '<span class="cond-badge" style="background:'+cond.color+'">'+cond.label+'</span>'+
-      '</div>'+
-      '<div class="meta-badges">'+
-        (lot.brand?'<span class="badge">'+escapeHtml(lot.brand)+'</span>':"")+
-        (lot.model?'<span class="badge">'+escapeHtml(lot.model)+'</span>':"")+
-        (lot.serial?'<span class="badge mono" style="color:#7dd3fc">S/N '+escapeHtml(lot.serial)+'</span>':"")+
-        (lot.quantity>1?'<span class="badge" style="color:var(--ok)">лот ×'+lot.quantity+'</span>':"")+
-      '</div>'+
-      (flags?'<div class="flags">'+flags+'</div>':"")+
-      specs+
-      (lot.condition_notes?'<div class="note info" style="margin-top:10px">'+escapeHtml(lot.condition_notes)+'</div>':"")+
-      (lot.reasoning?'<div class="note warn" style="margin-top:8px"><span class="t">Логика цены:</span> '+escapeHtml(lot.reasoning)+'</div>':"")+
+  '<div class="chip-scroll">'+lotChips+'</div>'+
+  '<div class="panel">'+
+    '<div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:8px; flex-wrap:wrap">'+
+      '<span style="font-size:.98rem; font-weight:700">'+escapeHtml(lot.name)+'</span>'+
+      '<span class="cond-badge" style="background:'+cond.color+'">'+cond.label+'</span>'+
     '</div>'+
-    '<div class="panel" style="margin-bottom:0">'+
-      '<h2><span class="left">💰 Шаг B — рыночные цены</span></h2>'+
-      tiers+
-      (bundle?'<div class="price-box" style="border-color:rgba(52,211,153,.4)">'+
-        '<div class="top"><span style="color:var(--ok)">Bundle-цена за лот (−15%)</span><b style="color:var(--ok)">'+bundle+' ₸</b></div>'+
-        '<div class="sub"><span>'+lot.quantity+' × '+money(lot.pricing.fair_kzt)+' ₸/шт — для оптовых монтажников</span></div></div>':"")+
-      (S.analysis.market_notes?'<div class="note" style="background:rgba(2,6,23,.5); color:var(--muted); margin-top:6px">'+escapeHtml(S.analysis.market_notes)+'</div>':"")+
+    '<div class="meta-badges">'+
+      (lot.brand?'<span class="badge">'+escapeHtml(lot.brand)+'</span>':"")+
+      (lot.model?'<span class="badge">'+escapeHtml(lot.model)+'</span>':"")+
+      (lot.serial?'<span class="badge mono" style="color:#7dd3fc">S/N '+escapeHtml(lot.serial)+'</span>':"")+
+      (lot.quantity>1?'<span class="badge" style="color:var(--ok)">лот ×'+lot.quantity+'</span>':"")+
     '</div>'+
+    (flags?'<div class="flags">'+flags+'</div>':"")+
+    specs+
+    (lot.condition_notes?'<div class="note info" style="margin-top:10px">'+escapeHtml(lot.condition_notes)+'</div>':"")+
+  '</div>'+
+  '<div class="panel">'+
+    '<div class="ptitle">💰 Шаг B — рыночные цены</div>'+
+    tiers+
+    (bundle?'<div class="price-box" style="border-color:rgba(52,211,153,.4)">'+
+      '<div class="top"><span style="color:var(--ok)">Bundle-цена за лот (−15%)</span><b style="color:var(--ok)">'+bundle+' ₸</b></div>'+
+      '<div class="sub"><span>'+lot.quantity+' × '+money(lot.pricing.fair_kzt)+' ₸/шт — для оптовых монтажников</span></div></div>':"")+
+    (lot.reasoning?'<div class="note warn"><span class="t">Логика цены:</span> '+escapeHtml(lot.reasoning)+'</div>':"")+
+    (S.analysis.market_notes?'<div class="note" style="background:rgba(2,6,23,.5); color:var(--muted)">'+escapeHtml(S.analysis.market_notes)+'</div>':"")+
   '</div>';
 
   box.querySelectorAll("[data-lot]").forEach(b=>{
-    b.onclick=()=>{ S.lotIdx=+b.dataset.lot; S.listing=null; renderAnalysis(); renderListingTab(); renderCardTab(); renderPublishTab(); renderChatTab(); saveSession(); };
+    b.onclick=()=>{ S.lotIdx=+b.dataset.lot; S.listing=null; buzz(8); renderAll(); saveSession(); };
   });
+}
+
+function renderAll(){
+  renderAnalysis(); renderListingTab(); renderCardTab(); renderPublishTab(); renderChatTab();
 }
 
 /* ============================== ОБЪЯВЛЕНИЕ ============================== */
@@ -561,7 +602,7 @@ async function genListing(){
     "Данные товара (JSON): "+JSON.stringify(Object.assign({},lot,{city:S.city,market:S.market}))+"\n\n"+
     "Верни ТОЛЬКО JSON: {\"title\":\"...\",\"category\":\"...\",\"body\":\"...\"}\n"+
     "Требования к title: SEO-оптимизированный, до 60 символов, точная модель и ключевая характеристика.\n"+
-    "Требования к category: конкретная категория "+(S.market==="avito"?"Avito":"OLX")+" (например: Электроника / Сетевое оборудование).\n"+
+    "Требования к category: конкретная категория "+(S.market==="avito"?"Avito":"OLX")+".\n"+
     "Требования к body: дружелюбный зачин; маркированные характеристики (•); честное указание состояния и дефектов; причина продажи; условия самовывоза/доставки по городу "+S.city+". Без контактов и ссылок."+
     (S.listingLang==="kk" ? " Тексты локализуй (Шығу / Өрт сөндіру и т.п.)." : "");
   const btn=$("#btnGenListing");
@@ -571,7 +612,7 @@ async function genListing(){
     const data=safeJson(raw);
     if(!data.title||!data.body) throw new Error("модель вернула неполный ответ");
     S.listing=data; saveSession(); renderListingTab();
-    toast("Текст объявления готов");
+    buzz(15); toast("Текст объявления готов");
   }catch(e){
     showError(e.message);
   }finally{
@@ -582,32 +623,36 @@ async function genListing(){
 function renderListingTab(){
   const box=$("#listingBody");
   const lot=currentLot();
-  if(!lot){ box.innerHTML='<div class="empty">Сначала загрузите фото и запустите анализ (или демо) на вкладке «Анализ».</div>'; return; }
+  if(!lot){ box.innerHTML='<div class="empty">Сначала сделайте анализ на вкладке «Анализ».<br><br>📷 → ⚡</div>'; return; }
   const l=S.listing;
   box.innerHTML =
   '<div class="panel">'+
-    '<h2><span class="left">🌐 Шаг C — текст объявления</span>'+
-      '<span class="actions">'+
-        '<select id="selLang" style="width:auto; padding:6px 10px; font-size:.78rem">'+
-          '<option value="ru"'+(S.listingLang==="ru"?" selected":"")+'>Русский</option>'+
-          '<option value="kk"'+(S.listingLang==="kk"?" selected":"")+'>Қазақша</option>'+
-        '</select>'+
-        '<select id="selMarket" style="width:auto; padding:6px 10px; font-size:.78rem">'+
-          '<option value="olx"'+(S.market==="olx"?" selected":"")+'>OLX.kz</option>'+
-          '<option value="avito"'+(S.market==="avito"?" selected":"")+'>Avito</option>'+
-          '<option value="kaspi"'+(S.market==="kaspi"?" selected":"")+'>Kaspi</option>'+
-        '</select>'+
-        '<button class="btn sm primary" id="btnGenListing">⚡ Сгенерировать</button>'+
-      '</span></h2>'+
+    '<div class="ptitle">🌐 Шаг C — текст объявления</div>'+
+    '<div class="row" style="margin-bottom:12px">'+
+      '<select id="selLang" style="flex:1; min-width:0">'+
+        '<option value="ru"'+(S.listingLang==="ru"?" selected":"")+'>🇷🇺 Русский</option>'+
+        '<option value="kk"'+(S.listingLang==="kk"?" selected":"")+'>🇰🇿 Қазақша</option>'+
+      '</select>'+
+      '<select id="selMarket" style="flex:1; min-width:0">'+
+        '<option value="olx"'+(S.market==="olx"?" selected":"")+'>OLX.kz</option>'+
+        '<option value="avito"'+(S.market==="avito"?" selected":"")+'>Avito</option>'+
+        '<option value="kaspi"'+(S.market==="kaspi"?" selected":"")+'>Kaspi</option>'+
+      '</select>'+
+    '</div>'+
+    '<button class="btn primary block" id="btnGenListing">⚡ Сгенерировать</button>'+
     (l ?
-      '<div class="field"><div style="display:flex; justify-content:space-between; align-items:center"><label class="fl" style="margin:0">Заголовок (SEO)</label><button class="btn sm ghost" data-copy="title">📋 Копировать</button></div>'+
+      '<div class="sep"></div>'+
+      '<div class="field"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px"><label class="fl" style="margin:0">Заголовок (SEO)</label>'+
+        '<button class="btn sm" data-copy="title">📋</button></div>'+
         '<div class="note" style="background:rgba(2,6,23,.6); color:var(--text); font-weight:600">'+escapeHtml(l.title)+'</div></div>'+
-      '<div class="field"><div style="display:flex; justify-content:space-between; align-items:center"><label class="fl" style="margin:0">Категория</label><button class="btn sm ghost" data-copy="category">📋 Копировать</button></div>'+
+      '<div class="field"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px"><label class="fl" style="margin:0">Категория</label>'+
+        '<button class="btn sm" data-copy="category">📋</button></div>'+
         '<div class="note" style="background:rgba(2,6,23,.6); color:var(--muted)">'+escapeHtml(l.category)+'</div></div>'+
-      '<div class="field"><div style="display:flex; justify-content:space-between; align-items:center"><label class="fl" style="margin:0">Описание</label><button class="btn sm ghost" data-copy="body">📋 Копировать</button></div>'+
+      '<div class="field"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px"><label class="fl" style="margin:0">Описание</label>'+
+        '<button class="btn sm" data-copy="body">📋</button></div>'+
         '<textarea id="listingBodyText" rows="11" readonly>'+escapeHtml(l.body)+'</textarea></div>'
       :
-      '<div class="empty" style="padding:30px 16px">Нажмите «Сгенерировать» — Gemini напишет заголовок, категорию и тело объявления на '+(S.listingLang==="ru"?"русском":"казахском")+' под '+S.market.toUpperCase()+' ('+S.city+').</div>'
+      '<div class="hint" style="margin-top:12px; text-align:center">Выберите язык и маркетплейс, затем нажмите «Сгенерировать»</div>'
     )+
   '</div>';
 
@@ -615,7 +660,7 @@ function renderListingTab(){
   $("#selMarket").onchange=(e)=>{ S.market=e.target.value; saveSession(); };
   $("#btnGenListing").onclick=genListing;
   box.querySelectorAll("[data-copy]").forEach(b=>{
-    b.onclick=()=>{ if(S.listing) copyText(S.listing[b.dataset.copy]||"", "Скопировано: "+b.dataset.copy); };
+    b.onclick=()=>{ if(S.listing) copyText(S.listing[b.dataset.copy]||"", "Скопировано"); };
   });
 }
 
@@ -674,8 +719,6 @@ function drawStickers(ctx,x,y,dark,vertical){
     if(vertical) cy+=56; else cx+=w+14;
   }
 }
-function priceOfLot(lot,tier){ return money(lot.pricing[tier+"_kzt"])+" ₸"; }
-
 function drawCard(cv,lot,img){
   const wide=S.card.format==="1200";
   const W=wide?1200:1080, H=wide?630:1080;
@@ -683,7 +726,7 @@ function drawCard(cv,lot,img){
   const ctx=cv.getContext("2d");
   ctx.clearRect(0,0,W,H); ctx.textBaseline="alphabetic"; ctx.textAlign="left";
   const acc=S.card.accent, cond=condOf(lot.condition);
-  const price=priceOfLot(lot,S.card.priceTier);
+  const price=money(lot.pricing[S.card.priceTier+"_kzt"])+" ₸";
   const tierLabel=S.card.priceTier==="bargain"?"цена быстрой продажи":S.card.priceTier==="optimistic"?"максимальная цена":"средняя рыночная цена";
   const qty=lot.quantity>1?(" • лот: "+lot.quantity+" шт"):"";
   const bundle=lot.quantity>1?("за весь лот: ~"+money(lot.pricing.fair_kzt*lot.quantity*0.85)+" ₸"):"";
@@ -809,7 +852,7 @@ function redrawCard(){
   if(S.images[0]){
     if(cardImg&&cardImg.src===S.images[0].dataUrl){ drawCard(cv,lot,cardImg); return; }
     const im=new Image();
-    im.onload=()=>{ cardImg=im; drawCard($("#cardCanvas"),currentLot(),im); };
+    im.onload=()=>{ cardImg=im; const c=$("#cardCanvas"); if(c) drawCard(c,currentLot(),im); };
     im.src=S.images[0].dataUrl;
   }
   drawCard(cv,lot,cardImg);
@@ -818,38 +861,37 @@ function redrawCard(){
 function renderCardTab(){
   const box=$("#cardBody");
   const lot=currentLot();
-  if(!lot){ box.innerHTML='<div class="empty">Сначала выполните анализ товара на вкладке «Анализ».</div>'; return; }
+  if(!lot){ box.innerHTML='<div class="empty">Сначала сделайте анализ на вкладке «Анализ».<br><br>📷 → ⚡</div>'; return; }
   const c=S.card;
   box.innerHTML =
-  '<div class="grid2 grid2b">'+
-    '<div class="panel" style="margin-bottom:0">'+
-      '<h2><span class="left">🖼 Шаг D — визуальная карточка (PNG)</span></h2>'+
-      '<canvas id="cardCanvas" class="card-preview"></canvas>'+
-      '<div class="row" style="margin-top:12px">'+
-        '<button class="btn primary" id="btnDownloadCard">⬇ Скачать PNG</button>'+
-        '<span class="hint">1080×1080 для поста / 1200×630 для баннера. Если браузер заблокировал скачивание — нажмите и удерживайте превью → «Сохранить изображение».</span>'+
-      '</div>'+
+  '<div class="panel">'+
+    '<div class="ptitle">🖼 Шаг D — карточка для объявления</div>'+
+    '<canvas id="cardCanvas" class="card-preview"></canvas>'+
+    '<div class="row" style="margin-top:12px">'+
+      '<button class="btn primary" style="flex:1" id="btnDownloadCard">⬇ Скачать PNG</button>'+
+      '<button class="btn" id="btnShareCard" style="display:none">📤</button>'+
     '</div>'+
-    '<div class="panel" style="margin-bottom:0">'+
-      '<h2><span class="left">🎛 Кастомизатор</span></h2>'+
-      '<div class="field"><label class="fl">Шаблон</label>'+
-        '<select id="ccTemplate"><option value="hero"'+(c.template==="hero"?" selected":"")+'>Modern Marketplace Hero</option><option value="industrial"'+(c.template==="industrial"?" selected":"")+'>Industrial / B2B</option></select></div>'+
-      '<div class="field"><label class="fl">Формат</label>'+
-        '<select id="ccFormat"><option value="1080"'+(c.format==="1080"?" selected":"")+'>1080 × 1080 (пост)</option><option value="1200"'+(c.format==="1200"?" selected":"")+'>1200 × 630 (баннер)</option></select></div>'+
-      '<div class="field"><label class="fl">Какая цена на карточке</label>'+
-        '<select id="ccTier"><option value="bargain"'+(c.priceTier==="bargain"?" selected":"")+'>Bargain (быстрая)</option><option value="fair"'+(c.priceTier==="fair"?" selected":"")+'>Fair (средняя)</option><option value="optimistic"'+(c.priceTier==="optimistic"?" selected":"")+'>Optimistic (макс.)</option></select></div>'+
-      '<div class="field"><label class="fl">Акцентный цвет</label>'+
-        '<div class="swatches" id="swatches">'+
-          ["#f59e0b","#22d3ee","#34d399","#f43f5e","#8b5cf6","#0ea5e9"].map(col=>
-            '<div class="sw'+(c.accent===col?" sel":"")+'" data-color="'+col+'" style="background:'+col+'"></div>').join("")+
-          '<input type="color" id="ccAccent" value="'+c.accent+'" style="width:44px; height:28px; background:transparent; border:1px solid var(--border2); border-radius:6px; cursor:pointer"/>'+
-        '</div></div>'+
-      '<div class="sep"></div>'+
-      '<label class="fl">Стикеры</label>'+
-      '<div class="toggle-row"><span>«Торг уместен»</span><label class="switch"><input type="checkbox" id="stHaggle"'+(c.stickers.haggle?" checked":"")+'/><i></i></label></div>'+
-      '<div class="toggle-row"><span>«Срочно»</span><label class="switch"><input type="checkbox" id="stUrgent"'+(c.stickers.urgent?" checked":"")+'/><i></i></label></div>'+
-      '<div class="toggle-row"><span>«Гарантия на проверку»</span><label class="switch"><input type="checkbox" id="stWarranty"'+(c.stickers.warranty?" checked":"")+'/><i></i></label></div>'+
-    '</div>'+
+    '<div class="hint" style="margin-top:8px">1080×1080 для поста / 1200×630 для баннера</div>'+
+  '</div>'+
+  '<div class="panel">'+
+    '<div class="ptitle">🎛 Кастомизатор</div>'+
+    '<div class="field"><label class="fl">Шаблон</label>'+
+      '<select id="ccTemplate"><option value="hero"'+(c.template==="hero"?" selected":"")+'>✨ Modern Marketplace Hero</option><option value="industrial"'+(c.template==="industrial"?" selected":"")+'>🏭 Industrial / B2B</option></select></div>'+
+    '<div class="field"><label class="fl">Формат</label>'+
+      '<select id="ccFormat"><option value="1080"'+(c.format==="1080"?" selected":"")+'>1080 × 1080 (пост)</option><option value="1200"'+(c.format==="1200"?" selected":"")+'>1200 × 630 (баннер)</option></select></div>'+
+    '<div class="field"><label class="fl">Какая цена на карточке</label>'+
+      '<select id="ccTier"><option value="bargain"'+(c.priceTier==="bargain"?" selected":"")+'>Bargain (быстрая)</option><option value="fair"'+(c.priceTier==="fair"?" selected":"")+'>Fair (средняя)</option><option value="optimistic"'+(c.priceTier==="optimistic"?" selected":"")+'>Optimistic (макс.)</option></select></div>'+
+    '<div class="field"><label class="fl">Акцентный цвет</label>'+
+      '<div class="swatches" id="swatches">'+
+        ["#f59e0b","#22d3ee","#34d399","#f43f5e","#8b5cf6","#0ea5e9"].map(col=>
+          '<div class="sw'+(c.accent===col?" sel":"")+'" data-color="'+col+'" style="background:'+col+'"></div>').join("")+
+        '<input type="color" id="ccAccent" value="'+c.accent+'" style="width:46px; height:30px; background:transparent; border:1px solid var(--border2); border-radius:8px"/>'+
+      '</div></div>'+
+    '<div class="sep"></div>'+
+    '<label class="fl">Стикеры</label>'+
+    '<div class="toggle-row"><span>«Торг уместен»</span><label class="switch"><input type="checkbox" id="stHaggle"'+(c.stickers.haggle?" checked":"")+'/><i></i></label></div>'+
+    '<div class="toggle-row"><span>«Срочно»</span><label class="switch"><input type="checkbox" id="stUrgent"'+(c.stickers.urgent?" checked":"")+'/><i></i></label></div>'+
+    '<div class="toggle-row"><span>«Гарантия на проверку»</span><label class="switch"><input type="checkbox" id="stWarranty"'+(c.stickers.warranty?" checked":"")+'/><i></i></label></div>'+
   '</div>';
 
   $("#ccTemplate").onchange=(e)=>{ S.card.template=e.target.value; redrawCard(); saveSession(); };
@@ -867,8 +909,14 @@ function renderCardTab(){
   });
   $("#btnDownloadCard").onclick=downloadCard;
 
+  const shareBtn=$("#btnShareCard");
+  if(navigator.canShare && window.File && window.Blob){
+    shareBtn.style.display="flex";
+    shareBtn.onclick=shareCard;
+  }
+
   requestAnimationFrame(redrawCard);
-  if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(redrawCard); }
+  if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(()=>{ if($("#cardCanvas")) redrawCard(); }); }
 }
 
 function downloadCard(){
@@ -881,7 +929,21 @@ function downloadCard(){
     a.href=url; a.download="smartresale-"+String(lot.name||"card").replace(/\s+/g,"_")+".png";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
-    toast("PNG сохраняется…");
+    buzz(15); toast("PNG сохраняется…");
+  },"image/png");
+}
+
+async function shareCard(){
+  const cv=$("#cardCanvas"), lot=currentLot();
+  if(!cv||!lot) return;
+  cv.toBlob(async (blob)=>{
+    if(!blob){ toast("Не удалось создать PNG"); return; }
+    try{
+      const file=new File([blob],"smartresale.png",{type:"image/png"});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({ files:[file], title:"SmartResale AI", text:lot.name });
+      } else toast("Поделиться файлами недоступно в этом браузере");
+    }catch(e){ /* пользователь отменил */ }
   },"image/png");
 }
 
@@ -908,30 +970,28 @@ function exportJson(){
 function renderPublishTab(){
   const box=$("#publishBody");
   const lot=currentLot();
-  if(!lot){ box.innerHTML='<div class="empty">Сначала выполните анализ на вкладке «Анализ».</div>'; return; }
+  if(!lot){ box.innerHTML='<div class="empty">Сначала сделайте анализ на вкладке «Анализ».<br><br>📷 → ⚡</div>'; return; }
   const json=exportJson();
   box.innerHTML =
-  '<div class="grid2">'+
-    '<div class="panel" style="margin-bottom:0">'+
-      '<h2><span class="left">🛡 Anti-Ban Quick-Fill пакет</span></h2>'+
-      '<div class="note info" style="margin-bottom:12px">Автопостинг через headless-браузер на OLX/Avito ловит капчи и баны аккаунтов. Поэтому — полуавтомат: скопируйте поля и пройдите форму вручную за 40 секунд.</div>'+
-      '<div class="row" style="margin-bottom:10px">'+
-        '<button class="btn sm" data-dl="olx">🔗 Подать на OLX.kz</button>'+
-        '<button class="btn sm" data-dl="avito">🔗 Подать на Avito</button>'+
-        '<button class="btn sm" data-dl="kaspi">🔗 Kaspi</button>'+
-      '</div>'+
-      (S.listing ?
-        '<div class="row" style="margin-bottom:10px">'+
-          '<button class="btn sm ghost" data-cp="title">📋 Заголовок</button>'+
-          '<button class="btn sm ghost" data-cp="body">📋 Описание</button>'+
-          '<button class="btn sm ghost" data-cp="json">📋 Весь JSON</button>'+
-        '</div>' : "")+
-      '<div class="note" style="background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.3); color:#7dd3fc">В Telegram-версии (Phase 2) здесь приходит пуш-бота: «✅ Ваша карточка готова к публикации».</div>'+
+  '<div class="panel">'+
+    '<div class="ptitle">🛡 Anti-Ban Quick-Fill</div>'+
+    '<div class="note info">Автопостинг ботами на OLX/Avito ловит капчи и баны. Полуавтомат: скопируйте поля и пройдите форму вручную за 40 секунд.</div>'+
+    '<div class="row">'+
+      '<button class="btn" style="flex:1" data-dl="olx">🔗 OLX.kz</button>'+
+      '<button class="btn" style="flex:1" data-dl="avito">🔗 Avito</button>'+
+      '<button class="btn" style="flex:1" data-dl="kaspi">🔗 Kaspi</button>'+
     '</div>'+
-    '<div class="panel" style="margin-bottom:0">'+
-      '<h2><span class="left">📦 Pre-filled JSON</span><button class="btn sm ghost" id="btnCopyJson">📋 Копировать</button></h2>'+
-      '<textarea id="exportJsonText" rows="14" class="mono" readonly>'+escapeHtml(json)+'</textarea>'+
-    '</div>'+
+    (S.listing ?
+      '<div class="sep"></div>'+
+      '<div class="row">'+
+        '<button class="btn" style="flex:1" data-cp="title">📋 Заголовок</button>'+
+        '<button class="btn" style="flex:1" data-cp="body">📋 Описание</button>'+
+        '<button class="btn" style="flex:1" data-cp="json">📋 JSON</button>'+
+      '</div>' : "")+
+  '</div>'+
+  '<div class="panel">'+
+    '<div class="ptitle">📦 Pre-filled JSON <button class="btn sm" id="btnCopyJson">📋 Копировать</button></div>'+
+    '<textarea id="exportJsonText" rows="12" class="mono" readonly>'+escapeHtml(json)+'</textarea>'+
   '</div>';
 
   const links={olx:"https://www.olx.kz/post-new-ad/", avito:"https://www.avito.ru/additem", kaspi:"https://kaspi.kz/"};
@@ -939,7 +999,7 @@ function renderPublishTab(){
   box.querySelectorAll("[data-cp]").forEach(b=>{
     b.onclick=()=>{
       if(b.dataset.cp==="json"){ copyText(exportJson(),"JSON скопирован"); return; }
-      if(S.listing) copyText(S.listing[b.dataset.cp]||"","Скопировано: "+b.dataset.cp);
+      if(S.listing) copyText(S.listing[b.dataset.cp]||"","Скопировано");
     };
   });
   $("#btnCopyJson").onclick=()=>copyText(exportJson(),"JSON скопирован");
@@ -952,8 +1012,8 @@ function chatScripts(){
   const cond=condOf(lot.condition), fair=lot.pricing.fair_kzt;
   return [
     { title:"Ещё продаёте?", text:"Да, ещё в продаже. Могу отправить дополнительные фото и видео работы товара прямо сейчас." },
-    { title:"Ответ на занижение цены (lowball)", text:"Цена "+money(fair)+" ₸ обоснована состоянием: "+cond.label+(lot.condition_notes?(", "+lot.condition_notes):"")+". Если забираете сегодня — готов обсудить разумный торг при осмотре." },
-    { title:"Объяснение технического состояния", text:lot.name+". Состояние: "+cond.label+". "+(lot.condition_notes||"")+" Проверка на месте при встрече — всё продемонстрирую, гарантия на проверку." },
+    { title:"Ответ на занижение цены", text:"Цена "+money(fair)+" ₸ обоснована состоянием: "+cond.label+(lot.condition_notes?(", "+lot.condition_notes):"")+". Если забираете сегодня — готов обсудить разумный торг при осмотре." },
+    { title:"Техническое состояние", text:lot.name+". Состояние: "+cond.label+". "+(lot.condition_notes||"")+" Проверка на месте при встрече — всё покажу, гарантия на проверку." },
     { title:"Место встречи", text:"Встретиться можем в "+S.city+" (район обсудим). Возможна отправка Авито-доставкой по Казахстану / доставка КАСПОЙ по городу." },
     { title:"Оплата", text:"Оплата: наличные или перевод на Kaspi Gold. Перед покупкой могу сделать видеопроверку товара." }
   ];
@@ -962,19 +1022,19 @@ function chatScripts(){
 function renderChatTab(){
   const box=$("#chatBody");
   const lot=currentLot();
-  if(!lot){ box.innerHTML='<div class="empty">Сначала выполните анализ на вкладке «Анализ».</div>'; return; }
+  if(!lot){ box.innerHTML='<div class="empty">Сначала сделайте анализ на вкладке «Анализ».<br><br>📷 → ⚡</div>'; return; }
   const items=chatScripts().map((s,i)=>
     '<div class="script-item"><div class="h"><b>'+escapeHtml(s.title)+'</b>'+
-    '<button class="btn sm ghost" data-i="'+i+'">📋 Копировать</button></div>'+
+    '<button class="btn sm" data-i="'+i+'">📋</button></div>'+
     '<p>'+escapeHtml(s.text)+'</p></div>'
   ).join("");
   box.innerHTML =
   '<div class="panel">'+
-    '<h2><span class="left">💬 Buyer Chat Script Generator</span>'+
-      '<select id="chatCity" style="width:auto; padding:6px 10px; font-size:.78rem">'+
-        ["Караганда","Алматы","Астана"].map(c=>'<option'+(S.city===c?" selected":"")+'>'+c+'</option>').join("")+
-      '</select></h2>'+
-    items+
+    '<div class="ptitle">💬 Готовые ответы покупателям</div>'+
+    '<div class="row" style="margin-bottom:12px"><select id="chatCity" style="flex:1">'+
+      ["Караганда","Алматы","Астана"].map(c=>'<option'+(S.city===c?" selected":"")+'>'+c+'</option>').join("")+
+    '</select></div>'+ items+
+    '<div class="hint">Скрипты подстраиваются под выбранный город и цену товара</div>'+
   '</div>';
   box.querySelectorAll("[data-i]").forEach(b=>{
     b.onclick=()=>copyText(chatScripts()[+b.dataset.i].text,"Скрипт скопирован");
@@ -982,63 +1042,77 @@ function renderChatTab(){
   $("#chatCity").onchange=(e)=>{ S.city=e.target.value; saveSettings(); renderChatTab(); };
 }
 
-/* ============================== НАСТРОЙКИ / СЕРВИС ============================== */
+/* ============================== НАВИГАЦИЯ / НАСТРОЙКИ ============================== */
+
+function switchTab(name){
+  document.querySelectorAll("#bottomnav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+  document.querySelectorAll("main .view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
+  window.scrollTo({top:0});
+}
 
 function openSettings(){
   $("#inpKey").value=S.apiKey; $("#inpModel").value=S.model; $("#inpCity").value=S.city;
-  $("#settingsModal").classList.add("open");
+  $("#backdrop").classList.add("open"); $("#settingsSheet").classList.add("open");
 }
-function closeSettings(){ $("#settingsModal").classList.remove("open"); }
+function closeSettings(){
+  $("#backdrop").classList.remove("open"); $("#settingsSheet").classList.remove("open");
+}
 
 /* ============================== ИНИЦИАЛИЗАЦИЯ ============================== */
 
 function init(){
   loadAll(); applyAccent();
-  $("#modelBadge").textContent=S.model;
-  $("#btnSettings").onclick=openSettings;
-  $("#btnSettingsDone").onclick=()=>{
-    S.apiKey=$("#inpKey").value.trim(); S.model=$("#inpModel").value; S.city=$("#inpCity").value;
-    saveSettings(); $("#modelBadge").textContent=S.model; closeSettings(); renderThumbs();
-    renderChatTab();
-    toast(S.apiKey?"Настройки сохранены":"Ключ не задан — доступен демо-режим");
-  };
-  $("#btnReset").onclick=()=>{
-    if(!confirm("Удалить сохранённые фото, анализ и настройки из этого браузера?")) return;
-    try{ localStorage.removeItem("srai_session"); localStorage.removeItem("srai_set"); }catch(e){}
-    location.reload();
-  };
-  $("#settingsModal").addEventListener("click",(e)=>{ if(e.target===$("#settingsModal")) closeSettings(); });
+  $("#modelBadge").textContent=S.model.replace("gemini-","");
 
-  document.querySelectorAll("#tabs .tab").forEach(t=>{
-    t.onclick=()=>{
-      document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.remove("active"));
-      t.classList.add("active");
-      document.querySelectorAll("main .view").forEach(v=>v.classList.remove("active"));
-      $("#view-"+t.dataset.tab).classList.add("active");
-      window.scrollTo({top:0});
-    };
+  /* вкладки */
+  document.querySelectorAll("#bottomnav button").forEach(b=>{ b.onclick=()=>{ buzz(8); switchTab(b.dataset.tab); }; });
+
+  /* фото */
+  const drop=$("#drop");
+  drop.onclick=()=>$("#fileGallery").click();
+  $("#btnCam").onclick=(e)=>{ e.stopPropagation(); $("#fileCam").click(); };
+  $("#btnGallery").onclick=(e)=>{ e.stopPropagation(); $("#fileGallery").click(); };
+  [["#fileCam"],["#fileGallery"]].forEach(([sel])=>{
+    const el=$(sel);
+    el.onchange=(e)=>{ handleFiles(e.target.files); e.target.value=""; };
   });
-
-  const drop=$("#drop"), fi=$("#fileInput");
-  drop.onclick=()=>fi.click();
-  fi.onchange=(e)=>{ handleFiles(e.target.files); fi.value=""; };
-  ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("over"); }));
-  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("over"); }));
+  ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.style.borderColor=S.card.accent; }));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.style.borderColor=""; }));
   drop.addEventListener("drop",e=>handleFiles(e.dataTransfer.files));
 
+  /* анализ */
   $("#btnAnalyze").onclick=analyze;
   $("#btnDemo").onclick=()=>{
     S.analysis=DEMO; S.lotIdx=0; S.listing=null; clearError();
-    renderAnalysis(); renderListingTab(); renderCardTab(); renderPublishTab(); renderChatTab();
-    saveSession(); toast("Д��мо-данные загружены (склад охранной сигнализации)");
+    buzz(15); renderAll(); saveSession();
+    toast("Демо загружено: склад охранной сигнализации");
+    switchTab("listing");
+  };
+
+  /* настройки */
+  $("#btnSettings").onclick=openSettings;
+  $("#backdrop").onclick=closeSettings;
+  $("#btnSettingsDone").onclick=()=>{
+    S.apiKey=$("#inpKey").value.trim(); S.model=$("#inpModel").value; S.city=$("#inpCity").value;
+    saveSettings(); $("#modelBadge").textContent=S.model.replace("gemini-","");
+    closeSettings(); renderThumbs(); renderChatTab();
+    buzz(12); toast(S.apiKey?"Настройки сохранены":"Ключ не задан — доступен демо-режим");
+  };
+  $("#btnReset").onclick=()=>{
+    if(!confirm("Удалить фото, анализ и настройки с этого устройства?")) return;
+    try{ localStorage.removeItem("srai_session"); localStorage.removeItem("srai_set"); }catch(e){}
+    location.reload();
+  };
+  $("#btnInstall").onclick=async ()=>{
+    if(!S.deferredPrompt){ toast("Установка недоступна — откройте в Chrome и подождите"); return; }
+    S.deferredPrompt.prompt();
+    await S.deferredPrompt.userChoice;
+    S.deferredPrompt=null;
+    $("#btnInstall").style.display="none";
   };
 
   renderThumbs();
-  renderAnalysis();
-  renderListingTab();
-  renderCardTab();
-  renderPublishTab();
-  renderChatTab();
+  renderAll();
 }
 
 document.addEventListener("DOMContentLoaded", init);
