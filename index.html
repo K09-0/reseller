@@ -508,7 +508,7 @@ function renderAnalysis(){
   const flags=(lot.flags||[]).map(f=>'<span class="flag">'+escapeHtml(f)+'</span>').join("");
   const tiers=[
     {key:"bargain",label:"Bargain / быстрая продажа",desc:"мгновенная ликвидность"},
-    {key:"fair",label:"Fair / средняя рыночная",desc:"сбалансированная цена классифайда"},
+    {key:"fair",label:"Fair / средняя рыно��ная",desc:"сбалансированная цена классифайда"},
     {key:"optimistic",label:"Optimistic / максимум",desc:"при комплектности и гарантии"}
   ].map(t=>(
     '<div class="price-box"><div class="top"><span>'+t.label+'</span><b>'+money(lot.pricing[t.key+"_kzt"])+' ₸</b></div>'+
@@ -1029,3 +1029,19 @@ function init(){
   $("#btnAnalyze").onclick=analyze;
   $("#btnDemo").onclick=()=>{
     S.analysis=DEMO; S.lotIdx=0; S.listing=null; clearError();
+    renderAnalysis(); renderListingTab(); renderCardTab(); renderPublishTab(); renderChatTab();
+    saveSession(); toast("Д��мо-данные загружены (склад охранной сигнализации)");
+  };
+
+  renderThumbs();
+  renderAnalysis();
+  renderListingTab();
+  renderCardTab();
+  renderPublishTab();
+  renderChatTab();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
